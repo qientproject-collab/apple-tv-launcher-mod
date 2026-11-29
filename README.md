@@ -1,2 +1,2 @@
-# Apple TV Launcher Mod (AT4K Fork)
+# Apple TV Launcher Mod
 Proyek kustomisasi launcher Android TV berbasis tampilan Apple TV.
