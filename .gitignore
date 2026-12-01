@@ -17,6 +17,7 @@ local.properties
 *-release.properties
 keystore.properties
 *.log
+*.tar.gz
 
 # Локальные инструкции для ИИ-помощников — только на машине владельца
 AGENTS.md
