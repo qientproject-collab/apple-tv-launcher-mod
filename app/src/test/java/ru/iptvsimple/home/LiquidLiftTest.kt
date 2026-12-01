@@ -14,8 +14,8 @@ class LiquidLiftTest {
         // Fully focused (lift == 1f), no press → scale == maxScale (1.1f).
         assertEquals(1.1f, liquidScale(1f, 0f, 1.1f), 1e-4f)
 
-        // Focused + full press (lift == 1f, press == 1f) → scale == 1.1f − 0.06f = 1.04f.
-        assertEquals(1.04f, liquidScale(1f, 1f, 1.1f), 1e-4f)
+        // Focused + full press (lift == 1f, press == 1f) → scale == 1.1f − LiftSpec.PressDip (0.05f) = 1.05f.
+        assertEquals(1.05f, liquidScale(1f, 1f, 1.1f), 1e-4f)
 
         // Overshoot: lift == 1.08f (spring peak) exceeds 1.1f → scale > maxScale.
         val overshoot = liquidScale(1.08f, 0f, 1.1f)

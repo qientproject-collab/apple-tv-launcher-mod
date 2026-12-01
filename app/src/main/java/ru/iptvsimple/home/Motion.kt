@@ -56,16 +56,15 @@ val AppleEase = CubicBezierEasing(0.25f, 0.1f, 0.25f, 1f)
 /** Пружина подъёма: без «перелёта», около 0,4 с — как фокус на Apple TV. */
 fun <T> liftSpring() = spring<T>(dampingRatio = 0.9f, stiffness = 120f)
 
-/**
- * Жидкий подъём tvOS: overshoot-масштаб [liquidScale] (додемпфированная [liquidSpring]),
- * усиленный наклон (×1.25), тень, подъём. Ставится ДО clip. Глянец [focusGloss] остаётся отдельным,
- * после clip — он и даёт «жидкость».
- */
+/** Жидкий подъём tvOS: overshoot-масштаб + усиленный наклон + тень. Ставится ДО clip. */
 fun Modifier.liquidLift(motion: FocusMotion, shape: Shape, maxScale: Float = LiftSpec.Tile): Modifier = this
     .graphicsLayer {
-        val lift = motion.lift.value.coerceIn(0f, 1f)
+        // Сырой lift (без clamp) — для overshoot-масштаба в liquidScale.
+        val rawLift = motion.lift.value
+        // Clamped lift — для подъёма и тени (не уходят в отрицательное).
+        val lift = rawLift.coerceIn(0f, 1f)
         val press = motion.press.value.coerceIn(0f, 1f)
-        val s = liquidScale(lift, press, maxScale)
+        val s = liquidScale(rawLift, press, maxScale)
         scaleX = s
         scaleY = s
         translationY = -LiftSpec.LiftDp.toPx() * lift + 1.5.dp.toPx() * press
@@ -102,9 +101,10 @@ fun <T> liquidSpring() = spring<T>(dampingRatio = 0.62f, stiffness = 210f)
 /**
  * Масштаб «жидкого» подъёма: рост с [lift], провал с [press], overshoot на входе.
  * Внутренний — доступен тесту; [maxScale] — пик в фокусе.
+ * [LiftSpec.PressDip] — единый коэффициент провала при нажатии (0.05f).
  */
 internal fun liquidScale(lift: Float, press: Float, maxScale: Float): Float =
-    1f + (maxScale - 1f) * lift.coerceIn(-0.1f, 1.15f) - 0.06f * press.coerceIn(0f, 1f)
+    1f + (maxScale - 1f) * lift.coerceIn(-0.1f, 1.15f) - LiftSpec.PressDip * press.coerceIn(0f, 1f)
 
 @Composable
 fun rememberFocusMotion(
@@ -113,6 +113,7 @@ fun rememberFocusMotion(
     liftSpec: AnimationSpec<Float> = liftSpring(),
 ): FocusMotion {
     val lift = animateFloatAsState(if (focused) 1f else 0f, liftSpec, label = "lift")
+    // «Поп» — подпрыгивающий масштаб. Только focusLift-режимы читают pop; liquidLift не влияет.
     val pop = animateFloatAsState(
         if (focused) 1f else 0f,
         if (focused) popInSpring() else popOutSpring(),

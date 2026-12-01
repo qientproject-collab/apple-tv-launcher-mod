@@ -428,6 +428,8 @@ private fun AppTile(
             }
         }
         // Название выплывает из-под плитки вместе с подъёмом.
+        // Lagged reveal (начинается после 30 % подъёма) — только для liquidLift;
+        // для focusLift label следует за lift напрямую.
         Text(
             app.label,
             color = Palette.Ink,
@@ -442,11 +444,19 @@ private fun AppTile(
                 .graphicsLayer {
                     val lift = motion.lift.value.coerceIn(0f, 1f)
                     val press = motion.press.value.coerceIn(0f, 1f)
-                    // Label reveal: lagged — начинается после 30 % подъёма, лёгкий масштаб-опускание.
-                    val reveal = ((lift - 0.3f) / 0.7f).coerceIn(0f, 1f)
-                    val s = 0.96f + 0.04f * reveal
+                    val reveal = if (config.liquidLift) {
+                        // Lagged: стартует после 30 % подъёма, лёгкий масштаб.
+                        ((lift - 0.3f) / 0.7f).coerceIn(0f, 1f)
+                    } else {
+                        lift
+                    }
+                    val s = if (config.liquidLift) 0.96f + 0.04f * reveal else 1f
                     alpha = (if (config.labelMode == LabelMode.Always) 0.6f + 0.4f * reveal else reveal) * (1f - 0.3f * press)
-                    translationY = -4.dp.toPx() * (1f - reveal) + (height.toPx() * 0.05f + 4.dp.toPx()) * lift
+                    translationY = if (config.liquidLift) {
+                        -4.dp.toPx() * (1f - reveal) + (height.toPx() * 0.05f + 4.dp.toPx()) * lift
+                    } else {
+                        (height.toPx() * 0.05f + 4.dp.toPx()) * lift
+                    }
                     scaleX = s
                     scaleY = s
                 },

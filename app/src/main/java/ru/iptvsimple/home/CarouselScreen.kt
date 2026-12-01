@@ -360,7 +360,7 @@ private fun Carousel(items: List<InstalledApp>, index: Int, coverWidth: Dp, high
     }
 }
 
-/** Обложка со стеклянным бликом сверху — выпуклая, как в старых системах. */
+/** Обложка: жидкий подъём + стеклянный блик + glossy overlay (sheen/spot/rim/press-glow). */
 @Composable
 private fun Cover(app: InstalledApp, width: Dp, height: Dp, motion: FocusMotion) {
     val shape = RoundedCornerShape(14.dp)
@@ -369,24 +369,11 @@ private fun Cover(app: InstalledApp, width: Dp, height: Dp, motion: FocusMotion)
             .size(width, height)
             .liquidLift(motion, shape, maxScale = LiftSpec.Cover)
             .clip(shape)
+            .focusGloss(motion, shape)
             .background(Brush.verticalGradient(listOf(Color(0xFF3A3A3C), Color(0xFF1C1C1E)))),
         contentAlignment = Alignment.Center,
     ) {
         CoverImage(app)
-        // Блик: светлая полоса на верхней половине, мягко гаснет к середине.
-        Box(
-            Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.White.copy(alpha = 0.34f),
-                        0.46f to Color.White.copy(alpha = 0.08f),
-                        0.5f to Color.Transparent,
-                        1f to Color.Transparent,
-                    ),
-                ),
-        )
-        // Глянец (sheen, spot, rim, press glow) теперь внутри liquidLift-слоя.
     }
 }
 
